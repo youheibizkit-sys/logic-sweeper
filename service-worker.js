@@ -1,5 +1,5 @@
-const CACHE = 'logic-sweeper-pwa-v5-masuyomi-icon';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/icon-maskable-512.png'];
+const CACHE = 'logic-sweeper-pwa-v6-icon-refresh';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/masuyomi-192-v6.png', './icons/masuyomi-512-v6.png', './icons/masuyomi-180-v6.png', './icons/masuyomi-maskable-512-v6.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
