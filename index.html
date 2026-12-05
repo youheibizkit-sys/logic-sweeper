@@ -4,13 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#f5f7fb" />
-<meta name="description" content="運任せではなく、論理で解く。スマホ向けマインスイーパー。" />
-<link rel="manifest" href="./manifest.webmanifest" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+<meta name="description" content="マスヨミ — 考えるほど、速くなる。運に頼らず論理で解く、解説付きマインスイーパー。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="マスヨミ｜考えるほど、速くなる。" />
+<meta property="og:description" content="論理で解くマインスイーパー。座標付きの3段階ヒントとタイムアタックで、遊びながら推理力を磨こう。" />
+<meta property="og:url" content="https://youheibizkit-sys.github.io/logic-sweeper/" />
+<link rel="manifest" href="./manifest.webmanifest?v=5" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=5" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Logic Sweeper" />
-<title>Logic Sweeper | 推理で解くマインスイーパー</title>
+<meta name="apple-mobile-web-app-title" content="マスヨミ" />
+<title>マスヨミ | 考えるほど、速くなる。</title>
 <style>
 :root{--ink:#172439;--muted:#6f8095;--bg:#f5f7fb;--panel:#fff;--line:#dde4ee;--accent:#345de2;--accent-soft:#eaf0ff;--land:#dce7f6;--pressed:#b8c9e4;--shadow:0 10px 34px rgba(41,62,96,.065)}
 *{box-sizing:border-box}
@@ -21,10 +25,12 @@ button:focus-visible{outline:3px solid #89a2ff;outline-offset:2px}
 .app{width:min(100%,600px);margin:0 auto;padding:22px 14px max(32px,env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 4px 20px}
 .brand{display:flex;align-items:center;gap:11px}
-.brandmark{height:39px;width:39px;display:grid;place-items:center;background:#172439;color:white;border-radius:13px;font-size:23px;font-weight:800;box-shadow:0 5px 16px rgba(22,37,61,.1)}
+.brandmark{height:39px;width:39px;display:block;object-fit:cover;border-radius:11px;flex-shrink:0;box-shadow:0 5px 16px rgba(22,37,61,.14)}
 .brand h1{font-size:18px;letter-spacing:.035em;margin:0;line-height:1.12;font-weight:800}
 .brand p{font-size:10px;letter-spacing:.11em;color:var(--muted);margin:4px 0 0;font-weight:650}
 .iconbtn{min-height:37px;border:1px solid var(--line);background:white;border-radius:12px;padding:8px 10px;color:#53657d;font-size:12px;font-weight:750;display:flex;align-items:center;gap:5px}
+.topactions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.shareurl{border:1px solid #dde4ee;background:#f4f7fb;border-radius:10px;padding:10px 9px;font-size:11px;color:#516780;overflow-wrap:anywhere;text-align:center;margin:16px 0 2px}
 .heading{font-size:11px;letter-spacing:.07em;font-weight:800;color:#62738a;margin:0 0 9px 4px}
 .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:15px}
 .level{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:58px;padding:8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .14s,border-color .14s,transform .14s}
@@ -49,7 +55,7 @@ button:focus-visible{outline:3px solid #89a2ff;outline-offset:2px}
 .cell.open{background:white;box-shadow:none;animation:tileIn .18s both ease-out}
 .cell.flagged{background:#c7d5ef;color:#de654e;animation:flagIn .16s both ease-out}
 .cell.open.number-1{color:#406ad3}.cell.open.number-2{color:#27936b}.cell.open.number-3{color:#eb6b54}.cell.open.number-4{color:#7454b4}.cell.open.number-5{color:#a04a32}.cell.open.number-6{color:#258f9d}.cell.open.number-7{color:#344050}.cell.open.number-8{color:#667486}
-.cell.hinted{outline:3px solid #f7b840;outline-offset:-2px;z-index:1;animation:hintGlow 1.1s ease-in-out infinite}
+.cell.reason{box-shadow:inset 0 0 0 3px #8eacfa!important;z-index:1}.cell.hinted{outline:3px solid #f7b840;outline-offset:-2px;z-index:1;animation:hintGlow 1.1s ease-in-out infinite}
 .cell.mine{background:#ffdad4;color:#c83d3b;box-shadow:none;animation:flagIn .21s ease-out}
 .cell.exploded{background:#e95153;color:white;animation:shake .22s ease-out}
 .board.is-won .cell.open{box-shadow:inset 0 0 0 1px rgba(75,172,114,.1)}
@@ -57,6 +63,22 @@ button:focus-visible{outline:3px solid #89a2ff;outline-offset:2px}
 @keyframes flagIn{0%{transform:scale(.67)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes hintGlow{0%,100%{box-shadow:inset 0 0 0 0 #eab64b}50%{box-shadow:inset 0 0 0 3px #f5bb4b}}
 @keyframes shake{0%,100%{transform:translateX(0)}35%{transform:translateX(-2px)}70%{transform:translateX(2px)}}
+/* Coordinate rulers live in the same scrollable area as the board. */
+.coordframe{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:3px;width:max-content;margin:auto}
+.coordtop{display:grid;gap:3px;grid-column:2;grid-row:1}
+.coordleft{display:grid;gap:3px;grid-column:1;grid-row:2}
+.coordcorner{grid-column:1;grid-row:1}
+.coordtop span,.coordleft span{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#657b9a;width:var(--cell,34px);height:15px}
+.coordleft span{width:17px;height:var(--cell,34px)}
+.coordframe:not(.showcoords) .coordtop,.coordframe:not(.showcoords) .coordleft,.coordframe:not(.showcoords) .coordcorner{display:none}
+.coordframe:not(.showcoords){gap:0}
+.hintpanel{margin:12px 0 0;padding:13px;border:1px solid #d2dff7;border-radius:13px;background:#f3f7ff;font-size:12px;line-height:1.7;color:#334963}
+.hintpanel[hidden]{display:none}
+.hintsteps{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.hintsteps button{border:1px solid #c6d5ed;background:#fff;border-radius:9px;font-size:11px;padding:7px 9px;font-weight:750;color:#526788}
+.hintsteps button.current{background:#345de2;color:white;border-color:#345de2}
+.hinttitle{font-weight:850;margin:0 0 5px}
+.hintexit{display:inline-block;border:0;background:transparent;text-decoration:underline;color:#345de2;font-size:11px;padding:8px 2px 0}
 .boardstatus{min-height:31px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;color:#68798f;font-weight:650;padding:7px 2px 0}
 .toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
 .tool{border:1px solid var(--line);background:#fff;border-radius:12px;min-height:46px;font-size:12px;font-weight:800;color:#40536d;display:flex;gap:6px;align-items:center;justify-content:center;transition:transform .12s,background .12s}
@@ -90,8 +112,8 @@ button:focus-visible{outline:3px solid #89a2ff;outline-offset:2px}
 <body>
 <main class="app">
   <header class="top">
-    <div class="brand"><div class="brandmark" aria-hidden="true">✳</div><div><h1>Logic Sweeper</h1><p>考えて解く、マインスイーパー。</p></div></div>
-    <button class="iconbtn" id="history" aria-label="歴代記録を表示"><span aria-hidden="true">🏆</span> 記録</button>
+    <div class="brand"><img class="brandmark" src="./icons/icon-192.png?v=5" width="39" height="39" alt="" aria-hidden="true" /><div><h1>マスヨミ</h1><p>考えるほど、速くなる。</p></div></div>
+    <div class="topactions"><button class="iconbtn" id="shareGame" aria-label="ゲームを友達に共有"><span aria-hidden="true">↗</span> 共有</button><button class="iconbtn" id="history" aria-label="歴代記録を表示"><span aria-hidden="true">🏆</span> 記録</button></div>
   </header>
   <div class="heading">難易度を選ぶ</div>
   <nav class="levels" id="levels" aria-label="難易度"></nav>
@@ -101,15 +123,15 @@ button:focus-visible{outline:3px solid #89a2ff;outline-offset:2px}
       <div class="stat statmiddle"><span class="verified">✓ NO GUESS</span><span class="statlabel" style="margin-top:5px" id="stageLabel">READY</span></div>
       <div class="stat end"><div class="statlabel">MINES LEFT</div><div class="statvalue small" id="mineCount">17</div></div>
     </div>
-    <div class="boardbox" id="boardBox"><div class="board" id="board" role="grid" aria-label="マインスイーパーの盤面"></div></div>
-    <div class="boardstatus" id="message" role="status" aria-live="polite">最初のマスをタップしてスタート</div>
+    <div class="boardbox" id="boardBox"><div class="coordframe" id="coordFrame"><div class="coordcorner"></div><div class="coordtop" id="coordTop"></div><div class="coordleft" id="coordLeft"></div><div class="board" id="board" role="grid" aria-label="マインスイーパーの盤面"></div></div></div>
+    <div class="boardstatus" id="message" role="status" aria-live="polite">最初の一手は必ず安全。好きなマスをタップ！</div><div class="hintpanel" id="hintPanel" hidden></div>
     <div class="toolbar">
       <button class="tool" id="newGame"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 3v6h6"/></svg>新しい盤面</button>
       <button class="tool" id="flagMode" aria-pressed="false"><span aria-hidden="true">⚑</span>旗モード</button>
       <button class="tool" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0c-1 .9-1.5 1.9-1.6 3h-4.8C9.5 17 9 16 8 15Z"/></svg>ヒント</button>
     </div>
   </section>
-  <div class="subtools"><button id="zoom">⊕ 拡大表示</button><button id="pause">Ⅱ 一時停止</button></div>
+  <div class="subtools"><button id="coordinates" aria-pressed="false">A1 座標を表示</button><button id="zoom">⊕ 拡大表示</button><button id="pause">Ⅱ 一時停止</button></div>
   <p class="notes">タップで開く・長押しで旗・数字タップで周囲を一括オープン。<br>記録はこのブラウザに保存されます。</p>
 </main>
 <div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
@@ -314,7 +336,7 @@ if(typeof module!=='undefined') module.exports={MODES,neighbors,randomBoard,boar
 'use strict';
 const $=id=>document.getElementById(id);
 const boardEl=$('board'),boardBox=$('boardBox'),overlay=$('overlay'),dialog=$('dialog');
-let mode=MODES[1],adj=[],game=null,flagMode=false,zoom=false,holdTimer=null,holdIndex=-1,suppress=-1,suppressAt=0,requestId=0,resultTimer=null;
+let mode=MODES[1],adj=[],game=null,flagMode=false,zoom=false,showCoords=false,activeHint=null,holdTimer=null,holdIndex=-1,suppress=-1,suppressAt=0,requestId=0,resultTimer=null;
 const rankingKey='logic-sweeper-top5-v1';
 let records=loadRecords();
 function loadRecords(){try{const raw=JSON.parse(localStorage.getItem(rankingKey)||'{}');return raw&&typeof raw==='object'?raw:{}}catch{return {}}}
@@ -325,21 +347,27 @@ function notify(s){$('message').textContent=s}
 function renderLevels(){const holder=$('levels');holder.replaceChildren();for(const d of MODES){const b=document.createElement('button');b.className='level'+(mode.id===d.id?' selected':'');b.innerHTML='<span class="level-name">'+d.label+'</span><span class="level-desc">'+d.description+'</span>';b.setAttribute('aria-pressed',mode.id===d.id?'true':'false');b.addEventListener('click',()=>{if(mode.id===d.id)return;if(shouldConfirm()&&!confirm('進行中のゲームを終了して難易度を変更しますか？'))return;mode=d;resetGame()});holder.append(b)}}
 function shouldConfirm(){return game&&['running','paused','generating'].includes(game.stage)}
 function resetGame(){
- requestId++;clearTimeout(resultTimer);closeDialog();flagMode=false;zoom=false;
+ requestId++;clearTimeout(resultTimer);closeDialog();flagMode=false;zoom=false;activeHint=null;$('hintPanel').hidden=true;
  $('flagMode').classList.remove('on');$('flagMode').setAttribute('aria-pressed','false');$('zoom').textContent='⊕ 拡大表示';
  adj=neighbors(mode.w,mode.h);
  game={stage:'ready',bombs:null,nums:null,opened:new Uint8Array(mode.w*mode.h),flags:new Uint8Array(mode.w*mode.h),start:-1,started:0,elapsed:0,usedHint:false,clickedMine:-1,rank:-1,rankStamp:'',win:false};
  boardEl.classList.remove('is-won');boardEl.style.setProperty('--cols',mode.w);boardEl.style.gridTemplateColumns='repeat('+mode.w+',var(--cell,34px))';
  boardEl.replaceChildren();
+ $('coordTop').replaceChildren();$('coordLeft').replaceChildren();
+ $('coordTop').style.gridTemplateColumns='repeat('+mode.w+',var(--cell,34px))';
+ $('coordLeft').style.gridTemplateRows='repeat('+mode.h+',var(--cell,34px))';
+ for(let x=0;x<mode.w;x++){let el=document.createElement('span');el.textContent=String.fromCharCode(65+x);$('coordTop').append(el)}
+ for(let y=0;y<mode.h;y++){let el=document.createElement('span');el.textContent=String(y+1);$('coordLeft').append(el)}
+ $('coordFrame').classList.toggle('showcoords',showCoords);$('coordinates').textContent=showCoords?'A1 座標を隠す':'A1 座標を表示';$('coordinates').setAttribute('aria-pressed',String(showCoords));
  for(let i=0;i<mode.w*mode.h;i++){const b=document.createElement('button');b.className='cell';b.type='button';b.dataset.i=String(i);b.setAttribute('role','gridcell');b.setAttribute('aria-label',getLabel(i));boardEl.append(b)}
- sizeBoard();renderLevels();renderStats();$('stageLabel').textContent='READY';$('pause').textContent='Ⅱ 一時停止';notify('最初のマスをタップしてスタート');
+ sizeBoard();renderLevels();renderStats();$('stageLabel').textContent='READY';$('pause').textContent='Ⅱ 一時停止';notify('最初の一手は必ず安全。好きなマスをタップ！');
 }
 function sizeBoard(){
  if(!game)return;
  const maxWidth=Math.min(boardBox.clientWidth-16,560);
  const target=Math.max(20,Math.floor((maxWidth-(mode.w-1)*3)/mode.w));
  const px=zoom?Math.max(37,target):Math.min(43,target);
- boardEl.style.setProperty('--cell',px+'px');
+ $('coordFrame').style.setProperty('--cell',px+'px');boardEl.style.setProperty('--cell',px+'px');
 }
 function renderStats(){
  $('mineCount').textContent=String(mode.mines-game.flags.reduce((a,b)=>a+b,0));
@@ -433,16 +461,110 @@ function lose(index){
  }
  resultTimer=setTimeout(()=>showResult(false),620);
 }
-function clearHint(){for(const el of boardEl.querySelectorAll('.hinted'))el.classList.remove('hinted')}
+function clearHint(){for(const el of boardEl.querySelectorAll('.hinted,.reason'))el.classList.remove('hinted','reason');activeHint=null;$('hintPanel').hidden=true;$('coordFrame').classList.toggle('showcoords',showCoords)}
+// Proofs use ONLY opened clues and the public total mine count.
+// Flags are tentative player markings and NEVER treated as confirmed mines.
+function cellName(i){return String.fromCharCode(65+i%mode.w)+(Math.floor(i/mode.w)+1)}
+function findExplanation(){
+ const n=game.opened.length,unknown=[],cons=[],seen=new Set();
+ for(let i=0;i<n;i++)if(!game.opened[i])unknown.push(i);
+ for(let i=0;i<n;i++){
+  if(!game.opened[i]||!game.nums[i])continue;
+  const cells=adj[i].filter(j=>!game.opened[j]);
+  if(!cells.length)continue;
+  const remaining=game.nums[i];
+  if(remaining>cells.length)return null; // inconsistent visible position
+  const key=cells.slice().sort((a,b)=>a-b).join(',')+':'+remaining;
+  if(!seen.has(key)){seen.add(key);cons.push({source:i,cells,mines:remaining})}
+ }
+ function result(index,isMine,type,sources,detail,targets=[index]){
+  return {index,isMine,type,sources,detail,targets};
+ }
+ // The total count alone can sometimes prove all remaining cells safe/mined.
+ if(unknown.length===mode.mines)return result(unknown[0],true,'全体の地雷数',[],'未開封マスの数と全地雷数が等しいため、残りはすべて地雷です。',unknown);
+ if(mode.mines===0&&unknown.length)return result(unknown[0],false,'全体の地雷数',[],'地雷が0個なので、残りはすべて安全です。',unknown);
+ for(const A of cons){
+  if(A.mines===0)return result(A.cells[0],false,'基本の数字', [A.source],`${cellName(A.source)} の周囲には地雷が ${A.mines} 個必要ですが、すでに0個です。隣接する未開封マスはすべて安全です。`,A.cells);
+  if(A.mines===A.cells.length)return result(A.cells[0],true,'基本の数字',[A.source],`${cellName(A.source)} の数字は ${A.mines}。接する未開封マスも ${A.cells.length} 個なので、すべて地雷です。`,A.cells);
+ }
+ // Compare overlapping constraints; derive a bound on the shared mine count.
+ for(let a=0;a<cons.length;a++)for(let b=a+1;b<cons.length;b++){
+  const A=cons[a],B=cons[b],bs=new Set(B.cells),as=new Set(A.cells);
+  const shared=A.cells.filter(i=>bs.has(i)),onlyA=A.cells.filter(i=>!bs.has(i)),onlyB=B.cells.filter(i=>!as.has(i));
+  if(!shared.length)continue;
+  const lo=Math.max(0,A.mines-onlyA.length,B.mines-onlyB.length);
+  const hi=Math.min(shared.length,A.mines,B.mines);
+  if(lo>hi)continue;
+  const sets=[{cells:onlyA,min:A.mines-hi,max:A.mines-lo},{cells:onlyB,min:B.mines-hi,max:B.mines-lo},{cells:shared,min:lo,max:hi}];
+  for(const section of sets){
+   if(!section.cells.length)continue;
+   const safe=section.max===0,mine=section.min===section.cells.length;
+   if(!safe&&!mine)continue;
+   const desc=`${cellName(A.source)}（${game.nums[A.source]}）と ${cellName(B.source)}（${game.nums[B.source]}）を比較します。共通の未開封マスは ${shared.map(cellName).join('・') || 'なし'}。両者の地雷数の条件を同時に満たすと、${section.cells.map(cellName).join('・')} は${mine?'すべて地雷':'すべて安全'}と確定します。`;
+   return result(section.cells[0],mine,'数字の組み合わせ',[A.source,B.source],desc,section.cells);
+  }
+ }
+ // Enumerate a small connected frontier to certify a move from ALL satisfying assignments.
+ const owners=new Map();cons.forEach((c,ci)=>c.cells.forEach(j=>{if(!owners.has(j))owners.set(j,[]);owners.get(j).push(ci)}));
+ const visited=new Set();
+ for(let ci=0;ci<cons.length;ci++){
+  if(visited.has(ci))continue;
+  const q=[ci],group=[],vars=new Set();visited.add(ci);
+  while(q.length){const k=q.pop(),c=cons[k];group.push(c);for(const j of c.cells){vars.add(j);for(const nxt of owners.get(j))if(!visited.has(nxt)){visited.add(nxt);q.push(nxt)}}}
+  if(vars.size>17||!vars.size)continue;
+  const cells=[...vars],where=new Map(cells.map((v,k)=>[v,k]));
+  const rules=group.map(c=>({cells:c.cells.map(x=>where.get(x)),mines:c.mines}));
+  const incidences=cells.map((_,i)=>rules.map((r,k)=>r.cells.includes(i)?k:-1).filter(k=>k>=0));
+  const order=cells.map((_,i)=>i).sort((a,b)=>incidences[b].length-incidences[a].length);
+  const chosen=new Uint8Array(cells.length),counts=new Uint8Array(rules.length),assigned=new Uint8Array(rules.length),ones=new Uint32Array(cells.length);
+  let solutions=0,work=0,abort=false;
+  function dfs(depth){
+   if(++work>90000){abort=true;return}
+   if(depth===order.length){if(rules.every((r,k)=>counts[k]===r.mines)){solutions++;for(let k=0;k<cells.length;k++)ones[k]+=chosen[k]}return}
+   const v=order[depth];
+   for(let z=0;z<=1;z++){
+    chosen[v]=z;let ok=true;
+    for(const k of incidences[v]){counts[k]+=z;assigned[k]++;if(counts[k]>rules[k].mines||counts[k]+rules[k].cells.length-assigned[k]<rules[k].mines)ok=false}
+    if(ok&&!abort)dfs(depth+1);
+    for(const k of incidences[v]){counts[k]-=z;assigned[k]--}
+    if(abort)return;
+   }
+  }
+  dfs(0);if(abort||!solutions)continue;
+  for(let i=0;i<cells.length;i++)if(ones[i]===0||ones[i]===solutions){
+   const mine=ones[i]===solutions,sources=group.map(c=>c.source);
+   return result(cells[i],mine,'組み合わせの検証',sources,`${sources.map(cellName).join('・')} の数字に接する未開封マスについて、すべての数字の条件を満たす配置を ${solutions} 通り調べました。そのすべてで ${cellName(cells[i])} は${mine?'地雷':'安全'}なので確定できます。`);
+  }
+ }
+ return null;
+}
+function renderHintStage(step){
+ if(!activeHint)return;
+ activeHint.step=step;
+ const h=activeHint,panel=$('hintPanel');panel.hidden=false;
+ $('coordFrame').classList.add('showcoords');
+ for(const el of boardEl.querySelectorAll('.hinted,.reason'))el.classList.remove('hinted','reason');
+ for(const i of h.sources)boardEl.children[i]?.classList.add('reason');
+ if(step===3){for(const i of h.targets)boardEl.children[i]?.classList.add('hinted')}
+ const titles=['','① 注目する場所','② 考え方','③ 根拠と答え'];
+ const text=step===1?(h.sources.length?`${h.sources.map(cellName).join('・')} の数字を見比べてみよう。青い枠が手掛かりです。`:'盤面全体の地雷数に注目しよう。'):
+  step===2?(h.type==='基本の数字'?'その数字が要求する地雷の数と、周囲の未開封マスの数を比較してみよう。':h.type==='数字の組み合わせ'?'重なっているマスと、片方の数字だけに接するマスを分けて考えよう。':h.type==='全体の地雷数'?'未開封マスの数と、盤面全体の地雷数の関係を考えよう。':'数字の条件をすべて同時に満たす地雷配置を考えてみよう。'):
+  h.detail+` 結論：${cellName(h.index)} は${h.isMine?'地雷':'安全'}です。`;
+ panel.replaceChildren();
+ const title=document.createElement('div');title.className='hinttitle';title.textContent=titles[step];panel.append(title);
+ const content=document.createElement('div');content.textContent=text;panel.append(content);
+ const buttons=document.createElement('div');buttons.className='hintsteps';panel.append(buttons);
+ for(let k=1;k<=3;k++){const b=document.createElement('button');b.textContent=['','注目','考え方','答え'][k];b.className=k===step?'current':'';b.onclick=()=>renderHintStage(k);buttons.append(b)}
+ const exit=document.createElement('button');exit.className='hintexit';exit.textContent='解説を閉じる';exit.onclick=clearHint;panel.append(exit);
+}
 function hint(){
  if(game.stage!=='running'){notify('ゲーム開始後にヒントを利用できます');return;}
- const sim=new Uint8Array(game.opened.length);
- for(let i=0;i<sim.length;i++)if(game.opened[i])sim[i]=1;
- const r=logicalSolve({bombs:game.bombs,nums:game.nums},game.start,mode.mines,adj,{initialState:sim,nextMove:true});
- if(!r.move){notify('この状態ではヒントを見つけられませんでした');return;}
- game.usedHint=true;clearHint();const i=r.move.index;
- const b=boardEl.children[i];b.classList.add('hinted');b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
- notify(r.move.isMine?'光るマスは、数字の関係から地雷だと確定できます':'光るマスは、数字の関係から安全だと確定できます');
+ if(activeHint){renderHintStage(Math.min(3,activeHint.step+1));return;}
+ const h=findExplanation();
+ if(!h){notify('今見えている数字だけでは、確実な一手を説明できません。旗の誤りや別の場所を確認してみてください。');return}
+ activeHint={...h,step:1};game.usedHint=true;
+ renderHintStage(1);
+ notify('ヒントを表示しました。青い数字に注目してください。');
 }
 function pauseGame(){
  if(game.stage!=='running')return;
@@ -467,6 +589,27 @@ function showResult(won){
   showDialog('<div class="dialogtop"><div class="eyebrow">'+mode.label+' · NO GUESS</div><div class="dialogtitle">GAME OVER</div><div class="dialogtime">'+format(game.elapsed)+'</div><p class="dialogcaption">地雷を踏んでしまいました</p></div><div class="actions"><button class="action" id="dismissResult">盤面を見る</button><button class="action primary" id="nextGame">再挑戦する</button></div>');
  }
  $('dismissResult').onclick=closeDialog;$('nextGame').onclick=resetGame;
+}
+const PUBLIC_URL='https://youheibizkit-sys.github.io/logic-sweeper/';
+const SHARE_TEXT='考えるほど、速くなる。論理で解くマインスイーパー「マスヨミ」。無料・登録不要で遊べるよ！';
+function showShare(){
+ if(game.stage==='running')pauseGame();
+ showDialog('<div class="dialogtop"><div class="eyebrow">SHARE</div><div class="dialogtitle">友達に共有</div><p class="dialogcaption">マスヨミをURLからすぐに遊んでもらえます</p></div><div class="shareurl">'+PUBLIC_URL+'</div><div class="actions one"><button class="action primary" id="nativeShare">↗ 共有する（LINEなど）</button><button class="action" id="copyShare">URLをコピー</button><button class="action" id="closeShare">ゲームに戻る</button></div><p class="smalldetail" id="shareInfo" role="status" aria-live="polite">Android・iPhoneのブラウザからも遊べます。</p>');
+ $('nativeShare').onclick=async()=>{
+  if(!navigator.share){$('shareInfo').textContent='この環境では共有メニューを開けません。下の「URLをコピー」を使ってください。';return;}
+  try{await navigator.share({title:'マスヨミ',text:SHARE_TEXT,url:PUBLIC_URL});}
+  catch(e){if(e&&e.name!=='AbortError')$('shareInfo').textContent='共有できませんでした。「URLをコピー」をお試しください。';}
+ };
+ $('copyShare').onclick=async()=>{
+  let copied=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(PUBLIC_URL);copied=true;}}catch(e){}
+  if(!copied){
+   const input=document.createElement('textarea');input.value=PUBLIC_URL;input.style.position='fixed';input.style.left='-9999px';document.body.append(input);input.select();
+   try{copied=document.execCommand('copy')}catch(e){}input.remove();
+  }
+  $('shareInfo').textContent=copied?'コピーしました！ LINEなどに貼り付けて送ってね。':'自動コピーできませんでした。上のURLを選択してコピーしてください。';
+ };
+ $('closeShare').onclick=()=>{if(game.stage==='paused')showPause();else closeDialog()};
 }
 function showScores(){
  const rows=scoreRows(rankList(),-1);
@@ -499,7 +642,9 @@ $('newGame').addEventListener('click',()=>{if(shouldConfirm()&&!confirm('進行�
 $('flagMode').addEventListener('click',()=>{flagMode=!flagMode;$('flagMode').classList.toggle('on',flagMode);$('flagMode').setAttribute('aria-pressed',String(flagMode));notify(flagMode?'旗モード：タップで旗を立てる／外す':'通常モード：タップでマスを開く')});
 $('hint').addEventListener('click',hint);
 $('pause').addEventListener('click',()=>{if(game.stage==='paused')resumeGame();else if(game.stage==='running')pauseGame();else notify('ゲーム中に一時停止できます')});
+$('coordinates').addEventListener('click',()=>{showCoords=!showCoords;$('coordFrame').classList.toggle('showcoords',showCoords||!!activeHint);$('coordinates').textContent=showCoords?'A1 座標を隠す':'A1 座標を表示';$('coordinates').setAttribute('aria-pressed',String(showCoords))});
 $('zoom').addEventListener('click',()=>{zoom=!zoom;sizeBoard();$('zoom').textContent=zoom?'⊖ 全体表示':'⊕ 拡大表示'});
+$('shareGame').addEventListener('click',showShare);
 $('history').addEventListener('click',()=>{if(game.stage==='running')pauseGame();showScores()});
 window.addEventListener('resize',sizeBoard);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&game.stage==='running')pauseGame()});
