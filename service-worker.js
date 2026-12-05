@@ -1,4 +1,4 @@
-const CACHE = 'logic-sweeper-pwa-v6-icon-refresh';
+const CACHE = 'logic-sweeper-pwa-v7-actionable-hints';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/masuyomi-192-v6.png', './icons/masuyomi-512-v6.png', './icons/masuyomi-180-v6.png', './icons/masuyomi-maskable-512-v6.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

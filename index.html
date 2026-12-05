@@ -415,6 +415,7 @@ function generate(index,token,tries){
 }
 function reveal(index){
  if(game.stage!=='running'||game.flags[index]||game.opened[index])return;
+ clearHint(); // A move changes the clues, so retire the old proof.
  if(game.bombs[index]){lose(index);return;}
  const queue=[[index,0]],seen=new Uint8Array(game.opened.length),changes=[];
  for(let head=0;head<queue.length;head++){
@@ -466,7 +467,7 @@ function clearHint(){for(const el of boardEl.querySelectorAll('.hinted,.reason')
 // Flags are tentative player markings and NEVER treated as confirmed mines.
 function cellName(i){return String.fromCharCode(65+i%mode.w)+(Math.floor(i/mode.w)+1)}
 function findExplanation(){
- const n=game.opened.length,unknown=[],cons=[],seen=new Set();
+ const n=game.opened.length,unknown=[],cons=[],seen=new Set(),candidates=[];
  for(let i=0;i<n;i++)if(!game.opened[i])unknown.push(i);
  for(let i=0;i<n;i++){
   if(!game.opened[i]||!game.nums[i])continue;
@@ -477,15 +478,20 @@ function findExplanation(){
   const key=cells.slice().sort((a,b)=>a-b).join(',')+':'+remaining;
   if(!seen.has(key)){seen.add(key);cons.push({source:i,cells,mines:remaining})}
  }
- function result(index,isMine,type,sources,detail,targets=[index]){
-  return {index,isMine,type,sources,detail,targets};
+ function offer(index,isMine,type,sources,detail,targets=[index]){
+  // A flag is an action the player has already taken. Never recommend it again.
+  // Do not treat the flag as a confirmed mine when proving other squares.
+  const actionable=targets.filter(i=>!game.opened[i]&&!game.flags[i]);
+  if(!actionable.length)return;
+  const next=actionable[0];
+  candidates.push({index:next,isMine,type,sources,detail,targets:actionable});
  }
  // The total count alone can sometimes prove all remaining cells safe/mined.
- if(unknown.length===mode.mines)return result(unknown[0],true,'全体の地雷数',[],'未開封マスの数と全地雷数が等しいため、残りはすべて地雷です。',unknown);
- if(mode.mines===0&&unknown.length)return result(unknown[0],false,'全体の地雷数',[],'地雷が0個なので、残りはすべて安全です。',unknown);
+ if(unknown.length===mode.mines)offer(unknown[0],true,'全体の地雷数',[],'未開封マスの数と全地雷数が等しいため、残りはすべて地雷です。',unknown);
+ if(mode.mines===0&&unknown.length)offer(unknown[0],false,'全体の地雷数',[],'地雷が0個なので、残りはすべて安全です。',unknown);
  for(const A of cons){
-  if(A.mines===0)return result(A.cells[0],false,'基本の数字', [A.source],`${cellName(A.source)} の周囲には地雷が ${A.mines} 個必要ですが、すでに0個です。隣接する未開封マスはすべて安全です。`,A.cells);
-  if(A.mines===A.cells.length)return result(A.cells[0],true,'基本の数字',[A.source],`${cellName(A.source)} の数字は ${A.mines}。接する未開封マスも ${A.cells.length} 個なので、すべて地雷です。`,A.cells);
+  if(A.mines===0)offer(A.cells[0],false,'基本の数字', [A.source],`${cellName(A.source)} の周囲には地雷が ${A.mines} 個必要ですが、すでに0個です。隣接する未開封マスはすべて安全です。`,A.cells);
+  if(A.mines===A.cells.length)offer(A.cells[0],true,'基本の数字',[A.source],`${cellName(A.source)} の数字は ${A.mines}。接する未開封マスも ${A.cells.length} 個なので、すべて地雷です。`,A.cells);
  }
  // Compare overlapping constraints; derive a bound on the shared mine count.
  for(let a=0;a<cons.length;a++)for(let b=a+1;b<cons.length;b++){
@@ -500,8 +506,13 @@ function findExplanation(){
    if(!section.cells.length)continue;
    const safe=section.max===0,mine=section.min===section.cells.length;
    if(!safe&&!mine)continue;
-   const desc=`${cellName(A.source)}（${game.nums[A.source]}）と ${cellName(B.source)}（${game.nums[B.source]}）を比較します。共通の未開封マスは ${shared.map(cellName).join('・') || 'なし'}。両者の地雷数の条件を同時に満たすと、${section.cells.map(cellName).join('・')} は${mine?'すべて地雷':'すべて安全'}と確定します。`;
-   return result(section.cells[0],mine,'数字の組み合わせ',[A.source,B.source],desc,section.cells);
+   const overlapNames=shared.map(cellName).join('・');
+   const amount=lo===hi?`ちょうど${lo}個`:`${lo}〜${hi}個`;
+   const targetNames=section.cells.map(cellName).join('・');
+   const targetCount=section.cells.length===1?'このマス':'これらのマス';
+   const desc=`${cellName(A.source)}（${A.mines}）と${cellName(B.source)}（${B.mines}）を比較します。共通の未開封マス（${overlapNames}）には地雷が${amount}必要です。片方だけに接するマスの地雷数を引き算すると、${targetNames} は${mine?'地雷':'安全'}と確定します。`;
+
+   offer(section.cells[0],mine,'数字の組み合わせ',[A.source,B.source],desc,section.cells);
   }
  }
  // Enumerate a small connected frontier to certify a move from ALL satisfying assignments.
@@ -533,10 +544,13 @@ function findExplanation(){
   dfs(0);if(abort||!solutions)continue;
   for(let i=0;i<cells.length;i++)if(ones[i]===0||ones[i]===solutions){
    const mine=ones[i]===solutions,sources=group.map(c=>c.source);
-   return result(cells[i],mine,'組み合わせの検証',sources,`${sources.map(cellName).join('・')} の数字に接する未開封マスについて、すべての数字の条件を満たす配置を ${solutions} 通り調べました。そのすべてで ${cellName(cells[i])} は${mine?'地雷':'安全'}なので確定できます。`);
+   offer(cells[i],mine,'組み合わせの検証',sources,`${sources.map(cellName).join('・')} の数字に接する未開封マスについて、すべての数字の条件を満たす配置を ${solutions} 通り調べました。そのすべてで ${cellName(cells[i])} は${mine?'地雷':'安全'}なので確定できます。`);
   }
  }
- return null;
+ // Prefer a safe square the player can OPEN. If none is known, suggest an
+ // unflagged square that can be marked as a mine. Simpler proof comes first.
+ // Earlier strategies are entered first in the candidates array.
+ return candidates.find(c=>!c.isMine) || candidates[0] || null;
 }
 function renderHintStage(step){
  if(!activeHint)return;
@@ -561,10 +575,10 @@ function hint(){
  if(game.stage!=='running'){notify('ゲーム開始後にヒントを利用できます');return;}
  if(activeHint){renderHintStage(Math.min(3,activeHint.step+1));return;}
  const h=findExplanation();
- if(!h){notify('今見えている数字だけでは、確実な一手を説明できません。旗の誤りや別の場所を確認してみてください。');return}
+ if(!h){notify('すでに旗を立てた場所を除くと、今見えている数字から次の一手を証明できません。旗の位置を確認してください。');return}
  activeHint={...h,step:1};game.usedHint=true;
  renderHintStage(1);
- notify('ヒントを表示しました。青い数字に注目してください。');
+ notify('次に進める未開封マスの手掛かりを表示しました。');
 }
 function pauseGame(){
  if(game.stage!=='running')return;
